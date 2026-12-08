@@ -1710,3 +1710,12 @@ voyage_embedder_1: |-
       }
     }
   )
+get_foreign_keys_setting_1: |-
+  client.index('books').foreign_keys
+update_foreign_keys_setting_1: |-
+  client.index('books').update_foreign_keys([
+    { foreign_index_uid: 'authors', field_name: 'author' },
+    { foreign_index_uid: 'authors', field_name: 'related_authors' }
+  ])
+reset_foreign_keys_setting_1: |-
+  client.index('books').reset_foreign_keys
