@@ -738,7 +738,10 @@ module Meilisearch
     # @return [Models::Task] The setting update async task.
     # @see https://www.meilisearch.com/docs/reference/api/settings#update-settings Meilisearch API Reference
     def update_settings(settings)
-      response = http_patch "/indexes/#{@uid}/settings", Utils.transform_attributes(settings)
+      attributes = Utils.transform_attributes(settings)
+      attributes['foreignKeys'] = Utils.transform_attributes(attributes['foreignKeys']) if attributes.key?('foreignKeys')
+
+      response = http_patch "/indexes/#{@uid}/settings", attributes
       Models::Task.new(response, task_endpoint)
     end
     alias settings= update_settings
@@ -749,6 +752,39 @@ module Meilisearch
     # @see https://www.meilisearch.com/docs/reference/api/settings#reset-settings Meilisearch API Reference
     def reset_settings
       response = http_delete "/indexes/#{@uid}/settings"
+      Models::Task.new(response, task_endpoint)
+    end
+
+    ### SETTINGS - FOREIGN KEYS
+
+    # Get the index's foreign keys.
+    #
+    # Foreign keys is an experimental feature. Enable it with the `foreignKeys` experimental feature before use.
+    #
+    # @return [Array<Hash{String => String}>]
+    # @see https://www.meilisearch.com/docs/reference/api/settings/get-foreignkeys Meilisearch API Reference
+    def foreign_keys
+      http_get "/indexes/#{@uid}/settings/foreign-keys"
+    end
+    alias get_foreign_keys foreign_keys
+
+    # Update the foreign keys setting.
+    #
+    # @param foreign_keys [Array<Hash{String => String}>] The foreign keys, with `fieldName` and `foreignIndexUid`.
+    # @return [Models::Task] The async update task.
+    # @see https://www.meilisearch.com/docs/reference/api/settings/update-foreignkeys Meilisearch API Reference
+    def update_foreign_keys(foreign_keys)
+      response = http_put "/indexes/#{@uid}/settings/foreign-keys", Utils.transform_attributes(foreign_keys)
+      Models::Task.new(response, task_endpoint)
+    end
+    alias foreign_keys= update_foreign_keys
+
+    # Reset the foreign keys setting to its default.
+    #
+    # @return [Models::Task] The async update task.
+    # @see https://www.meilisearch.com/docs/reference/api/settings/reset-foreignkeys Meilisearch API Reference
+    def reset_foreign_keys
+      response = http_delete "/indexes/#{@uid}/settings/foreign-keys"
       Models::Task.new(response, task_endpoint)
     end
 
