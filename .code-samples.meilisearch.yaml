@@ -515,3 +515,14 @@ distinct_attribute_guide_distinct_parameter_1: |-
   client.index('products').search('white shirt', {
     distinct: 'sku'
   })
+post_render_template_1: |-
+  client.render_template(
+    {
+      kind: 'inlineDocumentTemplate',
+      inline: 'An inline document template rendered on {{doc.id}}'
+    },
+    {
+      kind: 'inlineDocument',
+      inline: { id: 'this document' }
+    }
+  )
