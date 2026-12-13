@@ -2,6 +2,7 @@
 
 require 'time'
 require 'meilisearch/http_request'
+require 'meilisearch/settings'
 
 module Meilisearch
   # Manages a Meilisearch indexes.
@@ -10,6 +11,8 @@ module Meilisearch
   # Indexes store documents to be searched.
   # @see https://www.meilisearch.com/docs/learn/getting_started/indexes Learn more about indexes
   class Index < HTTPRequest
+    include Settings
+
     attr_reader :uid, :primary_key, :created_at, :updated_at
 
     def initialize(index_uid, url, api_key = nil, primary_key = nil, options = {})
@@ -717,76 +720,6 @@ module Meilisearch
     # Calls {#stats}
     def field_distribution
       stats['fieldDistribution']
-    end
-
-    ### SETTINGS - GENERAL
-
-    # Get all index settings.
-    #
-    # @return [Hash{String => Object}] See the {settings object}[https://www.meilisearch.com/docs/reference/api/settings#settings-object].
-    # @see https://www.meilisearch.com/docs/reference/api/settings#all-settings Meilisearch API Reference
-    def settings
-      http_get "/indexes/#{@uid}/settings"
-    end
-    alias get_settings settings
-
-    # Update index settings.
-    #
-    # @param settings [Hash{Symbol => Object}] The new settings.
-    #   Settings missing from this parameter are not affected.
-    #   See {all settings}[https://www.meilisearch.com/docs/reference/api/settings#body].
-    #
-    # @return [Models::Task] The setting update async task.
-    # @see https://www.meilisearch.com/docs/reference/api/settings#update-settings Meilisearch API Reference
-    def update_settings(settings)
-      attributes = Utils.transform_settings(settings)
-      attributes['foreignKeys'] = Utils.transform_attributes(attributes['foreignKeys']) if attributes.key?('foreignKeys')
-
-      response = http_patch "/indexes/#{@uid}/settings", attributes
-      Models::Task.new(response, task_endpoint)
-    end
-    alias settings= update_settings
-
-    # Reset all index settings to defaults.
-    #
-    # @return [Models::Task] The setting update async task.
-    # @see https://www.meilisearch.com/docs/reference/api/settings#reset-settings Meilisearch API Reference
-    def reset_settings
-      response = http_delete "/indexes/#{@uid}/settings"
-      Models::Task.new(response, task_endpoint)
-    end
-
-    ### SETTINGS - FOREIGN KEYS
-
-    # Get the index's foreign keys.
-    #
-    # Foreign keys is an experimental feature. Enable it with the `foreignKeys` experimental feature before use.
-    #
-    # @return [Array<Hash{String => String}>]
-    # @see https://www.meilisearch.com/docs/reference/api/settings/get-foreignkeys Meilisearch API Reference
-    def foreign_keys
-      http_get "/indexes/#{@uid}/settings/foreign-keys"
-    end
-    alias get_foreign_keys foreign_keys
-
-    # Update the foreign keys setting.
-    #
-    # @param foreign_keys [Array<Hash{String => String}>] The foreign keys, with `fieldName` and `foreignIndexUid`.
-    # @return [Models::Task] The async update task.
-    # @see https://www.meilisearch.com/docs/reference/api/settings/update-foreignkeys Meilisearch API Reference
-    def update_foreign_keys(foreign_keys)
-      response = http_put "/indexes/#{@uid}/settings/foreign-keys", Utils.transform_attributes(foreign_keys)
-      Models::Task.new(response, task_endpoint)
-    end
-    alias foreign_keys= update_foreign_keys
-
-    # Reset the foreign keys setting to its default.
-    #
-    # @return [Models::Task] The async update task.
-    # @see https://www.meilisearch.com/docs/reference/api/settings/reset-foreignkeys Meilisearch API Reference
-    def reset_foreign_keys
-      response = http_delete "/indexes/#{@uid}/settings/foreign-keys"
-      Models::Task.new(response, task_endpoint)
     end
 
     ### SETTINGS - RANKING RULES
