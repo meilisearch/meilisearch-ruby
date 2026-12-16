@@ -562,6 +562,15 @@ RSpec.describe 'Meilisearch::Index - Settings' do
         index.update_pagination(nil).await
         expect(index.pagination).to include(default_pagination.transform_keys(&:to_s))
       end
+
+      it 'accepts snake_case keys' do
+        index.update_pagination(max_total_hits: 3141).await
+        expect(index.pagination).to include(pagination_with_string_keys)
+      end
+    end
+
+    it '#pagination= is an alias of #update_pagination' do
+      expect(index.method(:pagination=)).to eq(index.method(:update_pagination))
     end
 
     it '#reset_pagination resets pagination' do

@@ -1052,14 +1052,14 @@ module Meilisearch
 
     # Set the pagination options.
     #
-    # @param sortable_attributes [Hash{String => Integer}]
+    # @param pagination [Hash{String => Integer}]
     # @return [Models::Task] The async update task.
     # @see #pagination
     def update_pagination(pagination)
-      response = http_patch "/indexes/#{@uid}/settings/pagination", pagination
+      response = http_patch "/indexes/#{@uid}/settings/pagination", Utils.transform_attributes(pagination)
       Models::Task.new(response, task_endpoint)
     end
-    alias pagination= update_sortable_attributes
+    alias pagination= update_pagination
 
     # Reset pagination setting to its default.
     #
