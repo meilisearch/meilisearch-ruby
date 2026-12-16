@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'time'
 require 'meilisearch/http_request'
 
 module Meilisearch
