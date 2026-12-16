@@ -50,7 +50,7 @@ get_all_tasks_paginating_2: |-
 get_pagination_settings_1: |-
   client.index('books').pagination
 update_pagination_settings_1: |-
-  client.index('books').update_pagination({ maxTotalHits: 100 })
+  client.index('books').update_pagination({ max_total_hits: 100 })
 reset_pagination_settings_1: |-
   client.index('books').reset_pagination
 get_faceting_settings_1: |-
@@ -507,9 +507,9 @@ update_embedders_1: |-
   client.index('INDEX_NAME').update_embedders(
     default: {
       source: 'openAi',
-      apiKey: 'OPEN_AI_API_KEY',
+      api_key: 'OPEN_AI_API_KEY',
       model: 'text-embedding-3-small',
-      documentTemplate: "A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}"
+      document_template: "A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}"
     }
   )
 reset_embedders_1: |-
@@ -542,9 +542,9 @@ ai_search_getting_started_embedders_1: |-
   client.index('kitchenware').update_embedders(
     'products-openai': {
       source: 'openAi',
-      apiKey: 'OPEN_AI_API_KEY',
+      api_key: 'OPEN_AI_API_KEY',
       model: 'text-embedding-3-small',
-      documentTemplate: "An object used in a kitchen named '{{doc.name}}'"
+      document_template: "An object used in a kitchen named '{{doc.name}}'"
     }
   )
 ai_search_getting_started_search_1: |-
@@ -586,16 +586,16 @@ basic_security_tutorial_search_1: |-
 binary_quantization_1: |-
   client.index('products').update_embedders(
     default: {
-      binaryQuantized: true
+      binary_quantized: true
     }
   )
 binary_quantization_2: |-
   client.index('products').update_embedders(
     default: {
       source: 'openAi',
-      apiKey: 'OPEN_AI_API_KEY',
+      api_key: 'OPEN_AI_API_KEY',
       model: 'text-embedding-3-large',
-      binaryQuantized: true
+      binary_quantized: true
     }
   )
 boost_results_across_indexes_1: |-
@@ -661,9 +661,9 @@ cloudflare_embedder_1: |-
     embedders: {
       cloudflare: {
         source: 'rest',
-        apiKey: '<CLOUDFLARE_API_KEY>',
+        api_key: '<CLOUDFLARE_API_KEY>',
         dimensions: 384,
-        documentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        document_template: "A product named '{{doc.name}}': {{doc.description}}",
         url: 'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/baai/bge-small-en-v1.5',
         request: {
           text: ['{{text}}', '{{..}}']
@@ -706,16 +706,16 @@ combine_text_and_image_search_1: |-
     embedders: {
       text: {
         source: 'openAi',
-        apiKey: 'OPEN_AI_API_KEY',
+        api_key: 'OPEN_AI_API_KEY',
         model: 'text-embedding-3-small',
-        documentTemplate: 'A product called {{doc.name}}: {{doc.description}}'
+        document_template: 'A product called {{doc.name}}: {{doc.description}}'
       },
       image: {
         source: 'rest',
         url: 'https://api.voyageai.com/v1/multimodalembeddings',
-        apiKey: 'VOYAGE_API_KEY',
+        api_key: 'VOYAGE_API_KEY',
         dimensions: 1024,
-        indexingFragments: {
+        indexing_fragments: {
           image: {
             value: {
               content: [
@@ -724,7 +724,7 @@ combine_text_and_image_search_1: |-
             }
           }
         },
-        searchFragments: {
+        search_fragments: {
           image: {
             value: {
               content: [
@@ -825,11 +825,11 @@ composite_embedders_1: |-
   client.index('movies').update_embedders(
     hybrid: {
       source: 'composite',
-      searchEmbedder: {
+      search_embedder: {
         source: 'huggingFace',
         model: 'BAAI/bge-base-en-v1.5'
       },
-      indexingEmbedder: {
+      indexing_embedder: {
         source: 'rest',
         url: 'https://your-embedding-api.example.com/embed',
         request: {
@@ -854,9 +854,9 @@ configure_cohere_embedder_1: |-
       'my-cohere': {
         source: 'rest',
         url: 'https://api.cohere.com/v1/embed',
-        apiKey: 'COHERE_API_KEY',
+        api_key: 'COHERE_API_KEY',
         dimensions: 1024,
-        documentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'",
+        document_template: "A product named '{{doc.name}}' described as '{{doc.description}}'",
         request: {
           model: 'embed-english-v3.0',
           texts: ['{{text}}', '{{..}}'],
@@ -893,7 +893,7 @@ configure_huggingface_embedder_1: |-
       'my-hf': {
         source: 'huggingFace',
         model: 'BAAI/bge-base-en-v1.5',
-        documentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'"
+        document_template: "A product named '{{doc.name}}' described as '{{doc.description}}'"
       }
     }
   )
@@ -903,30 +903,28 @@ configure_openai_embedder_1: |-
       'my-openai': {
         source: 'openAi',
         model: 'text-embedding-3-small',
-        apiKey: 'OPEN_AI_API_KEY',
-        documentTemplate: "A product named '{{doc.name}}' described as '{{doc.description}}'"
+        api_key: 'OPEN_AI_API_KEY',
+        document_template: "A product named '{{doc.name}}' described as '{{doc.description}}'"
       }
     }
   )
 configure_rest_embedder_1: |-
-  client.index('INDEX_NAME').update_settings(
-    embedders: {
-      EMBEDDER_NAME: {
-        source: 'rest',
-        url: 'PROVIDER_URL',
-        request: {
-          model: 'MODEL_NAME',
-          input: ['{{text}}', '{{..}}']
-        },
-        response: {
-          data: [
-            { embedding: '{{embedding}}' },
-            '{{..}}'
-          ]
-        },
-        apiKey: 'PROVIDER_API_KEY',
-        documentTemplate: 'SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE'
-      }
+  client.index('INDEX_NAME').update_embedders(
+    EMBEDDER_NAME: {
+      source: 'rest',
+      url: 'PROVIDER_URL',
+      request: {
+        model: 'MODEL_NAME',
+        input: ['{{text}}', '{{..}}']
+      },
+      response: {
+        data: [
+          { embedding: '{{embedding}}' },
+          '{{..}}'
+        ]
+      },
+      api_key: 'PROVIDER_API_KEY',
+      document_template: 'SHORT_AND_RELEVANT_DOCUMENT_TEMPLATE'
     }
   )
 debug_search_performance_1: |-
@@ -1164,9 +1162,9 @@ image_search_multimodal_settings_1: |-
       MULTIMODAL_EMBEDDER_NAME: {
         source: 'rest',
         url: 'https://api.voyageai.com/v1/multimodalembeddings',
-        apiKey: 'VOYAGE_API_KEY',
+        api_key: 'VOYAGE_API_KEY',
         dimensions: 1024,
-        indexingFragments: {
+        indexing_fragments: {
           TEXTUAL_FRAGMENT_NAME: {
             value: {
               content: [
@@ -1188,7 +1186,7 @@ image_search_multimodal_settings_1: |-
             }
           }
         },
-        searchFragments: {
+        search_fragments: {
           USER_TEXT_FRAGMENT: {
             value: {
               content: [
@@ -1251,9 +1249,9 @@ jina_embedder_1: |-
     embedders: {
       jina: {
         source: 'rest',
-        apiKey: '<JINA_API_KEY>',
+        api_key: '<JINA_API_KEY>',
         dimensions: 1024,
-        documentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        document_template: "A product named '{{doc.name}}': {{doc.description}}",
         url: 'https://api.jina.ai/v1/embeddings',
         request: {
           model: 'jina-embeddings-v5-text-small',
@@ -1308,15 +1306,15 @@ multiple_embedders_1: |-
   client.index('products').update_embedders(
     text: {
       source: 'openAi',
-      apiKey: 'OPEN_AI_API_KEY',
+      api_key: 'OPEN_AI_API_KEY',
       model: 'text-embedding-3-small'
     },
     image: {
       source: 'rest',
       url: 'https://api.voyageai.com/v1/multimodalembeddings',
-      apiKey: 'VOYAGE_API_KEY',
+      api_key: 'VOYAGE_API_KEY',
       dimensions: 1024,
-      indexingFragments: {
+      indexing_fragments: {
         poster: {
           value: {
             content: [
@@ -1325,7 +1323,7 @@ multiple_embedders_1: |-
           }
         }
       },
-      searchFragments: {
+      search_fragments: {
         image: {
           value: {
             content: [
@@ -1461,9 +1459,9 @@ recommendations_1: |-
   client.index('movies').update_embedders(
     'movies-text': {
       source: 'openAi',
-      apiKey: 'OPENAI_API_KEY',
+      api_key: 'OPENAI_API_KEY',
       model: 'text-embedding-3-small',
-      documentTemplate: 'A movie titled {{doc.title}} whose plot is: {{doc.overview}}'
+      document_template: 'A movie titled {{doc.title}} whose plot is: {{doc.overview}}'
     }
   )
 recommendations_2: |-
@@ -1576,7 +1574,7 @@ twelvelabs_embedder_1: |-
           'x-api-key': '<TWELVELABS_API_KEY>'
         },
         dimensions: 512,
-        indexingFragments: {
+        indexing_fragments: {
           text: {
             value: {
               input_text: 'A product named {{doc.name}}: {{doc.description}}'
@@ -1590,7 +1588,7 @@ twelvelabs_embedder_1: |-
             }
           }
         },
-        searchFragments: {
+        search_fragments: {
           text: {
             value: {
               input_text: '{{q}}'
@@ -1694,8 +1692,8 @@ voyage_embedder_1: |-
     embedders: {
       voyage: {
         source: 'rest',
-        apiKey: '<VOYAGE_API_KEY>',
-        documentTemplate: "A product named '{{doc.name}}': {{doc.description}}",
+        api_key: '<VOYAGE_API_KEY>',
+        document_template: "A product named '{{doc.name}}': {{doc.description}}",
         url: 'https://api.voyageai.com/v1/embeddings',
         request: {
           model: 'voyage-4-lite',
