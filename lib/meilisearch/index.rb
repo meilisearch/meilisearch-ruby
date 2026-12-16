@@ -738,7 +738,7 @@ module Meilisearch
     # @return [Models::Task] The setting update async task.
     # @see https://www.meilisearch.com/docs/reference/api/settings#update-settings Meilisearch API Reference
     def update_settings(settings)
-      response = http_patch "/indexes/#{@uid}/settings", Utils.transform_attributes(settings)
+      response = http_patch "/indexes/#{@uid}/settings", Utils.transform_settings(settings)
       Models::Task.new(response, task_endpoint)
     end
     alias settings= update_settings
@@ -1431,10 +1431,7 @@ module Meilisearch
     # @return [Models::Task] The async update task.
     # @see #embedders
     def update_embedders(new_embedders)
-      new_embedders = Utils.transform_attributes(new_embedders)
-
-      response = http_patch("/indexes/#{@uid}/settings/embedders", new_embedders)
-
+      response = http_patch("/indexes/#{@uid}/settings/embedders", Utils.transform_embedders(new_embedders))
       Models::Task.new(response, task_endpoint)
     end
 
