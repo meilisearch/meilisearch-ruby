@@ -41,6 +41,20 @@ module Meilisearch
         end
       end
 
+      def transform_settings(settings)
+        body = transform_attributes(settings)
+        body['embedders'] = transform_embedders(body['embedders']) if body&.key?('embedders')
+        body
+      end
+
+      # Embedder names are user data and stay unchanged. Only the top-level keys of each embedder
+      # config are converted: nested hashes (headers, request, response, fragments) hold user data too.
+      def transform_embedders(embedders)
+        return embedders unless embedders.is_a?(Hash)
+
+        embedders.to_h { |name, config| [name.to_s, transform_attributes(config)] }
+      end
+
       def filter(original_options, allowed_params = [])
         original_options.transform_keys(&:to_sym).slice(*allowed_params)
       end

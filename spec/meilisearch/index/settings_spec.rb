@@ -904,10 +904,49 @@ RSpec.describe 'Meilisearch::Index - Settings' do
         }
       ).await
 
-      expect(index.embedders['customEmbedder']['source']).to eq('composite')
-      expect(index.embedders['customEmbedder']['searchEmbedder']).to have_key('pooling')
+      expect(index.embedders['custom_embedder']['source']).to eq('composite')
+      expect(index.embedders['custom_embedder']['searchEmbedder']).to have_key('pooling')
 
       enable_composite_embedders(false)
+    end
+
+    it '#update_embedders keeps embedder names and converts config keys' do
+      index.update_embedders(
+        'EMBEDDER_NAME' => { source: 'userProvided', dimensions: 3, binary_quantized: false },
+        my_embedder: { source: 'userProvided', dimensions: 3 }
+      ).await
+
+      expect(index.embedders.keys).to contain_exactly('EMBEDDER_NAME', 'my_embedder')
+      expect(index.embedders['EMBEDDER_NAME']).to include('binaryQuantized' => false)
+    end
+
+    it '#update_settings keeps embedder names and converts config keys' do
+      index.update_settings(
+        embedders: { 'EMBEDDER_NAME' => { source: 'userProvided', dimensions: 3, binary_quantized: false } }
+      ).await
+
+      expect(index.embedders.keys).to eq(['EMBEDDER_NAME'])
+      expect(index.embedders['EMBEDDER_NAME']).to include('binaryQuantized' => false)
+    end
+
+    it '#update_embedders does not change user data nested in the config' do
+      user_data = {
+        headers: { 'X_Custom_Header' => 'value' },
+        request: { 'input_text' => '{{text}}' },
+        response: { 'data_items' => ['{{embedding}}', '{{..}}'] },
+        indexing_fragments: { 'text_fragment' => { value: '{{doc.title}}' } },
+        search_fragments: { 'text_fragment' => { value: '{{q}}' } }
+      }
+      expected_config = {
+        'source' => 'rest', 'url' => 'http://localhost:1234',
+        'headers' => user_data[:headers], 'request' => user_data[:request], 'response' => user_data[:response],
+        'indexingFragments' => user_data[:indexing_fragments], 'searchFragments' => user_data[:search_fragments]
+      }
+      expect(index).to receive(:http_patch)
+        .with("/indexes/#{uid}/settings/embedders", { 'MY_REST' => expected_config })
+        .and_return({ 'taskUid' => 1, 'type' => 'settingsUpdate', 'status' => 'enqueued' })
+
+      index.update_embedders('MY_REST' => { source: 'rest', url: 'http://localhost:1234', **user_data })
     end
 
     it '#reset_embedders resets embedders to nil' do
