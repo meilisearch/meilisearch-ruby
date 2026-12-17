@@ -303,9 +303,11 @@ getting_started_add_documents: |-
 getting_started_search: |-
   client.index('movies').search('botman')
 filtering_update_settings_1: |-
-  client.index('movies').update_filterable_attributes([
+  client.index('movie_ratings').update_filterable_attributes([
+    'genres',
     'director',
-    'genres'
+    'release_date',
+    'rating'
   ])
 faceted_search_1: |-
   client.index('books').search('classic', {
@@ -678,7 +680,7 @@ cloudflare_embedder_1: |-
   )
 combine_filters_and_sort_1: |-
   client.index('movies').update_settings(
-    filterable_attributes: ['genres', 'release_date'],
+    filterable_attributes: ['genres', 'release_date', 'rating'],
     sortable_attributes: ['rating', 'release_date']
   )
 combine_filters_and_sort_2: |-
