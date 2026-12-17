@@ -481,6 +481,21 @@ module Meilisearch
       http_patch '/experimental-features', expe_feat_changes
     end
 
+    # Render a template with the given input.
+    #
+    # The `renderRoute` experimental feature must be enabled first.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/template/render-template Meilisearch API reference
+    # @param template [Hash{Symbol => Object}] The template to render, with a `kind` and its parameters.
+    # @param input [Hash{Symbol => Object}, nil] The input used by the template, with a `kind` and its parameters.
+    # @return [Hash{String => Object}] The rendered template and the input.
+    def render_template(template, input = nil)
+      payload = { template: Utils.transform_attributes(template) }
+      payload[:input] = Utils.transform_attributes(input) unless input.nil?
+
+      http_post('/render-template', Utils.transform_attributes(payload))
+    end
+
     private
 
     def index_object(uid, primary_key = nil)
