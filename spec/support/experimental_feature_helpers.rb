@@ -12,6 +12,10 @@ module ExperimentalFeatureHelpers
     configure_feature('compositeEmbedders', toggle)
   end
 
+  def enable_foreign_keys(toggle)
+    configure_feature('foreignKeys', toggle)
+  end
+
   private
 
   # @param [String] attribute_to_toggle
