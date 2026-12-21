@@ -201,8 +201,10 @@ Meilisearch applies `limit` and `offset` before any filtering done in your
 application. If you filter results after the response, for example with an
 ActiveRecord scope in an integration gem such as `meilisearch-rails`, the server
 may return fewer matches than expected because the limit applies to the
-unfiltered matches. Use a higher `limit` before filtering in Ruby, or move the
-constraint into a Meilisearch `filter` so pagination applies after filtering.
+unfiltered matches. A higher `limit` can reduce missing matches, but it is only
+a mitigation: client-side filtering can still produce incorrect pagination, and
+a result cap can prevent later matches from being reached. To get pagination
+after filtering, move the constraint into a Meilisearch `filter`.
 
 ```ruby
 index.search('wonder', filter: ['id > 1 AND genres = Action'], limit: 2)
