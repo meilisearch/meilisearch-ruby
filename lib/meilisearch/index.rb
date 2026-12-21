@@ -586,6 +586,9 @@ module Meilisearch
     # @param options [Hash{Symbol => Object}] Search options.
     #
     # @return [Hash{String => Object}] Search results
+    # @note Meilisearch applies +:limit+ and +:offset+ before client-side filtering, such as an
+    #   ActiveRecord scope applied by an integration gem. Use a larger +:limit+ or express the
+    #   constraint as a Meilisearch +:filter+ to avoid missing matches.
     # @see https://www.meilisearch.com/docs/reference/api/search#search-in-an-index-with-post Meilisearch API Reference
     def search(query, options = {})
       attributes = { q: query.to_s }.merge(options.compact)

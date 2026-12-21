@@ -195,6 +195,19 @@ JSON output:
 }
 ```
 
+#### Search limits and client-side filtering <!-- omit in toc -->
+
+Meilisearch applies `limit` and `offset` before any filtering done in your
+application. If you filter results after the response, for example with an
+ActiveRecord scope in an integration gem such as `meilisearch-rails`, the server
+may return fewer matches than expected because the limit applies to the
+unfiltered matches. Use a higher `limit` before filtering in Ruby, or move the
+constraint into a Meilisearch `filter` so pagination applies after filtering.
+
+```ruby
+index.search('wonder', filter: ['id > 1 AND genres = Action'], limit: 2)
+```
+
 #### Display ranking details at search
 
 JSON output:
