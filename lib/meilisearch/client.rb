@@ -483,7 +483,8 @@ module Meilisearch
 
     # Render a template with the given input.
     #
-    # The `renderRoute` experimental feature must be enabled first.
+    # The `/render-template` route is stable since Meilisearch 1.60. Earlier
+    # versions require the `renderRoute` experimental feature.
     #
     # @see https://www.meilisearch.com/docs/reference/api/template/render-template Meilisearch API reference
     # @param template [Hash{Symbol => Object}] The template to render, with a `kind` and its parameters.
