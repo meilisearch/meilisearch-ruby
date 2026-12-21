@@ -1710,3 +1710,14 @@ voyage_embedder_1: |-
       }
     }
   )
+post_render_template_1: |-
+  client.render_template(
+    {
+      kind: 'inlineDocumentTemplate',
+      inline: 'An inline document template rendered on {{doc.id}}'
+    },
+    {
+      kind: 'inlineDocument',
+      inline: { id: 'this document' }
+    }
+  )
