@@ -271,6 +271,54 @@ module Meilisearch
       http_delete "/keys/#{uid_or_key}"
     end
 
+    ### WEBHOOKS
+
+    # Get all webhooks configured in the instance.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/webhooks#get-all-webhooks Meilisearch API reference
+    # @return [Hash{String => Object}] a list of webhooks under +results+
+    def webhooks
+      http_get '/webhooks'
+    end
+
+    # Get a single webhook.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/webhooks#get-a-single-webhook Meilisearch API reference
+    # @param uuid [String] uuid of the webhook
+    # @return [Hash{String => Object}] a {webhook object}[https://www.meilisearch.com/docs/reference/api/webhooks#webhook-object]
+    def webhook(uuid)
+      http_get "/webhooks/#{uuid}"
+    end
+
+    # Create a webhook.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/webhooks#create-a-webhook Meilisearch API reference
+    # @param options [Hash{Symbol => Object}] webhook options, with +:url+ and optional +:headers+
+    # @return [Hash{String => Object}] the created webhook
+    def create_webhook(options)
+      http_post '/webhooks', webhook_body(options)
+    end
+
+    # Update a webhook.
+    #
+    # Set a header value to +nil+ to remove that header.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/webhooks#update-a-webhook Meilisearch API reference
+    # @param uuid [String] uuid of the webhook
+    # @param options [Hash{Symbol => Object}] webhook options, with +:url+ and/or +:headers+
+    # @return [Hash{String => Object}] the updated webhook
+    def update_webhook(uuid, options)
+      http_patch "/webhooks/#{uuid}", webhook_body(options)
+    end
+
+    # Delete a webhook.
+    #
+    # @see https://www.meilisearch.com/docs/reference/api/webhooks#delete-a-webhook Meilisearch API reference
+    # @param uuid [String] uuid of the webhook
+    def delete_webhook(uuid)
+      http_delete "/webhooks/#{uuid}"
+    end
+
     ### HEALTH
 
     # Check if Meilisearch instance is healthy.
@@ -489,6 +537,11 @@ module Meilisearch
 
     def task_endpoint
       @task_endpoint ||= Task.new(@base_url, @api_key, @options)
+    end
+
+    # Header names are user data, so they are kept unchanged.
+    def webhook_body(options)
+      options.transform_keys(&:to_sym).slice(:url, :headers).transform_keys(&:to_s)
     end
   end
 end
