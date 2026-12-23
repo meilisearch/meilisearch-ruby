@@ -1710,3 +1710,19 @@ voyage_embedder_1: |-
       }
     }
   )
+webhooks_get_1: |-
+  client.webhooks
+webhooks_get_single_1: |-
+  client.webhook('WEBHOOK_UUID')
+webhooks_post_1: |-
+  client.create_webhook(
+    url: 'WEBHOOK_TARGET_URL',
+    headers: {
+      'authorization' => 'SECURITY_KEY',
+      'referer' => 'https://example.com'
+    }
+  )
+webhooks_patch_1: |-
+  client.update_webhook('WEBHOOK_UUID', headers: { 'referer' => nil })
+webhooks_delete_1: |-
+  client.delete_webhook('WEBHOOK_UUID')
